@@ -1,6 +1,7 @@
 import * as fs from "fs";
 import * as path from "path";
 import { getConfigDir } from "./config";
+import { sanitizeWorkshopTags } from "./workshopTags";
 import { WorkshopItemRecord } from "../types";
 
 /**
@@ -28,7 +29,14 @@ function loadRegistry(): Registry {
     const p = registryPath();
     if (fs.existsSync(p)) {
       const parsed = JSON.parse(fs.readFileSync(p, "utf-8"));
-      if (parsed && Array.isArray(parsed.items)) return parsed;
+      if (parsed && Array.isArray(parsed.items)) {
+        // Older records (and items imported from SWU) can carry empty or
+        // space-padded tags, which Steam rejects on publish.
+        for (const item of parsed.items) {
+          item.tags = sanitizeWorkshopTags(item.tags);
+        }
+        return parsed;
+      }
     }
   } catch (error) {
     console.error("Error loading workshop registry:", error);
@@ -63,6 +71,7 @@ export function getWorkshopItemForPack(
 export function upsertWorkshopItem(
   record: WorkshopItemRecord
 ): WorkshopItemRecord {
+  record = { ...record, tags: sanitizeWorkshopTags(record.tags) };
   const registry = loadRegistry();
   const idx = registry.items.findIndex((i) => i.localId === record.localId);
   if (idx >= 0) {

@@ -6,6 +6,7 @@ import {
   WORKSHOP_PREVIEW_MAX_DIMENSION,
   WORKSHOP_PREVIEW_FORMATS,
 } from "./constants";
+import { sanitizeWorkshopTags } from "./workshopTags";
 import {
   WorkshopVisibility,
   PreviewValidation,
@@ -308,7 +309,12 @@ export async function createItem(): Promise<PublishResult> {
       url: itemUrl(id),
     };
   } catch (error) {
-    return { success: false, error: String(error) };
+    // Name the step: a failure here is Steam refusing to reserve an item id,
+    // which is a different problem from a rejected upload.
+    return {
+      success: false,
+      error: `Steam could not create the Workshop item: ${String(error)}`,
+    };
   }
 }
 
@@ -361,7 +367,9 @@ export async function publishItem(
     }
     update.previewPath = options.previewPath;
   }
-  if (options.tags) update.tags = options.tags;
+  // Steam fails the entire update with "a parameter is invalid" if any tag is
+  // empty or contains a comma, so clean the list before handing it over.
+  if (options.tags) update.tags = sanitizeWorkshopTags(options.tags);
   if (options.visibility !== undefined)
     update.visibility = VISIBILITY_TO_NUM[options.visibility];
   if (options.changeNote) update.changeNote = options.changeNote;
@@ -383,9 +391,20 @@ export async function publishItem(
     // steamworks.js collapses every native failure into "Panic in async
     // function". Translate that into something the user can act on.
     const raw = String(error);
-    const friendly = /panic/i.test(raw)
-      ? "Steam rejected the upload. This usually means the preview image is missing/too large, the content folder is empty or too big, or you haven't accepted the Steam Workshop legal agreement yet. Try removing or re-adding the preview image and publish again."
-      : raw;
+    let friendly = raw;
+    if (/panic/i.test(raw)) {
+      friendly =
+        "Steam rejected the upload. This usually means the preview image is missing/too large, the content folder is empty or too big, or you haven't accepted the Steam Workshop legal agreement yet. Try removing or re-adding the preview image and publish again.";
+    } else if (/parameter is invalid|invalid param/i.test(raw)) {
+      // Steam collapses several submit-time rejections into this one EResult.
+      // The one that matters for Puck right now is a missing workshop depot:
+      // Puck's app config has "workshopdepot 0", so the Steam client refuses
+      // every content upload with "no workshop depot found" (see Steam's
+      // logs/workshop_log.txt). Title/description/tags/preview updates are
+      // unaffected, so say which half of the publish is blocked.
+      friendly =
+        "Steam refused the file upload (a parameter is invalid). This is usually because Puck's Steam app has no Workshop depot configured, which blocks all content uploads regardless of what you publish -- check Steam's logs/workshop_log.txt for \"no workshop depot found\". Details-only changes (title, description, tags, preview) still work.";
+    }
     return { success: false, error: friendly };
   }
 }
@@ -408,7 +427,7 @@ export async function getLiveMetadata(
       publishedFileId: item.publishedFileId.toString(),
       title: item.title,
       description: item.description,
-      tags: item.tags || [],
+      tags: sanitizeWorkshopTags(item.tags),
       visibility: visibilityFromNum(item.visibility),
       url: item.url || itemUrl(publishedFileId),
       previewUrl: item.previewUrl,
@@ -443,7 +462,7 @@ export async function getLiveMetadataBatch(
         publishedFileId: id,
         title: item.title,
         description: item.description,
-        tags: item.tags || [],
+        tags: sanitizeWorkshopTags(item.tags),
         visibility: visibilityFromNum(item.visibility),
         url: item.url || itemUrl(id),
         previewUrl: item.previewUrl,
@@ -491,7 +510,7 @@ export async function listMyPublishedItems(): Promise<LiveWorkshopMetadata[]> {
           publishedFileId: item.publishedFileId.toString(),
           title: item.title,
           description: item.description,
-          tags: item.tags || [],
+          tags: sanitizeWorkshopTags(item.tags),
           visibility: visibilityFromNum(item.visibility),
           url: item.url || itemUrl(item.publishedFileId.toString()),
           previewUrl: item.previewUrl,

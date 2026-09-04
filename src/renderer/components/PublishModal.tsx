@@ -25,6 +25,7 @@ import {
   WORKSHOP_RESKIN_TAGS,
   WORKSHOP_MOD_TAGS,
 } from "../../utils/constants";
+import { sanitizeWorkshopTags } from "../../utils/workshopTags";
 import { bbcodeToHtml } from "../bbcode";
 import "./PublishModal.css";
 
@@ -96,13 +97,11 @@ export default function PublishModal({
   const [description, setDescription] = useState(
     existing?.description || defaultDescription || ""
   );
-  const [tags, setTags] = useState<string[]>(
-    existing?.tags && existing.tags.length
-      ? existing.tags
-      : kind === "reskin-pack"
-      ? [WORKSHOP_DEFAULT_TAG]
-      : []
-  );
+  const [tags, setTags] = useState<string[]>(() => {
+    const saved = sanitizeWorkshopTags(existing?.tags);
+    if (saved.length) return saved;
+    return kind === "reskin-pack" ? [WORKSHOP_DEFAULT_TAG] : [];
+  });
   const [tagInput, setTagInput] = useState("");
   const [visibility, setVisibility] = useState<WorkshopVisibility>(
     existing?.visibility || "public"
@@ -240,7 +239,8 @@ export default function PublishModal({
       if (live) {
         setTitle(live.title || title);
         setDescription(live.description || description);
-        if (live.tags && live.tags.length) setTags(live.tags);
+        const liveTags = sanitizeWorkshopTags(live.tags);
+        if (liveTags.length) setTags(liveTags);
         if (live.visibility) setVisibility(live.visibility);
         setLiveStatus("Loaded the current details from Steam.");
         setLiveOk(true);
@@ -251,7 +251,7 @@ export default function PublishModal({
             ...existing,
             title: live.title || existing.title,
             description: live.description ?? existing.description,
-            tags: live.tags && live.tags.length ? live.tags : existing.tags,
+            tags: liveTags.length ? liveTags : existing.tags,
             visibility: live.visibility || existing.visibility,
             lastPublishedAt: live.timeUpdated
               ? live.timeUpdated * 1000
@@ -350,8 +350,10 @@ export default function PublishModal({
   }
 
   function addTagFromInput() {
-    const t = tagInput.trim();
-    if (t && !tags.includes(t)) setTags((prev) => [...prev, t]);
+    const [t] = sanitizeWorkshopTags([tagInput]);
+    if (t && !tags.some((existingTag) => existingTag.toLowerCase() === t.toLowerCase())) {
+      setTags((prev) => [...prev, t]);
+    }
     setTagInput("");
   }
 
@@ -391,7 +393,7 @@ export default function PublishModal({
         publishedFileId: existing?.publishedFileId,
         title: title.trim(),
         description,
-        tags,
+        tags: sanitizeWorkshopTags(tags),
         visibility,
         previewPath: previewPath || undefined,
         lastPublishedAt: existing?.lastPublishedAt,
@@ -427,7 +429,7 @@ export default function PublishModal({
         gameFolder,
         title: title.trim(),
         description,
-        tags,
+        tags: sanitizeWorkshopTags(tags),
         visibility,
         previewPath: previewPath || undefined,
         changeNote: changeNote.trim() || undefined,

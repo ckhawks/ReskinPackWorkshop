@@ -14,6 +14,7 @@ import {
   generateLocalId,
   listWorkshopItems,
 } from "./workshopItems";
+import { sanitizeWorkshopTags } from "./workshopTags";
 import { WorkshopItemRecord, PublishResult } from "../types";
 
 export interface PublishRequest {
@@ -62,6 +63,9 @@ export async function publishWorkshopItem(
     return { result: { success: false, error: status.error } };
   }
 
+  // Clean once, up front, so the tracking record stores exactly what Steam got.
+  const tags = sanitizeWorkshopTags(req.tags);
+
   const contentPath = resolveContentPath(req);
   if (!contentPath || !fs.existsSync(contentPath)) {
     return {
@@ -85,7 +89,7 @@ export async function publishWorkshopItem(
     contentPath: req.kind === "generic" ? contentPath : undefined,
     title: req.title,
     description: req.description,
-    tags: req.tags,
+    tags,
     visibility: req.visibility,
     previewPath: req.previewPath,
   };
@@ -109,7 +113,7 @@ export async function publishWorkshopItem(
     title: req.title,
     description: req.description,
     previewPath: req.previewPath,
-    tags: req.tags,
+    tags,
     visibility: req.visibility,
     changeNote: req.changeNote,
   });
@@ -121,7 +125,7 @@ export async function publishWorkshopItem(
       publishedFileId,
       title: req.title,
       description: req.description,
-      tags: req.tags,
+      tags,
       visibility: req.visibility,
       previewPath: req.previewPath ?? record.previewPath,
     };
@@ -143,7 +147,7 @@ export async function publishWorkshopItem(
     publishedFileId,
     title: req.title,
     description: req.description,
-    tags: req.tags,
+    tags,
     visibility: req.visibility,
     previewPath: req.previewPath ?? record.previewPath,
     lastPublishedAt: Date.now(),
