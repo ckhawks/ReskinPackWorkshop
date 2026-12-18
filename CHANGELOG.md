@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.2.0
+
+### Tape reskins for Puck B1676+
+
+- New **Tape** reskin type, saved to `textures/tape`. One square image is printed along the
+  tape and can be used on any stick, blade or shaft. Picking it shows a short note on how
+  to draw one.
+- The four old tape types (attacker/goalie blade and shaft) are marked **legacy**. Packs that
+  use them still open, but new reskins can't pick them: TRL skips them since the game started
+  winding tape in code.
+
 ## 1.1.0
 
 ### Steam Workshop publishing (new)
