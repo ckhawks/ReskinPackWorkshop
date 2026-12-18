@@ -11,11 +11,23 @@ export const RESKIN_TYPES: ReskinType[] = [
   "legpad",
   "helmet",
   "goalie_mask",
+  "tape",
+];
+
+// Puck b1676 winds stick tape in code, so these per-part tape images no longer map onto
+// anything. Still listed so existing packs open and show them; new reskins can't pick them.
+export const LEGACY_RESKIN_TYPES: ReskinType[] = [
   "tape_attacker_blade",
   "tape_attacker_shaft",
   "tape_goalie_blade",
   "tape_goalie_shaft",
 ];
+
+// Shown under the type picker for types that need a note.
+export const RESKIN_TYPE_HINTS: Partial<Record<ReskinType, string>> = {
+  tape:
+    "One square tile = one tape width, repeated along the tape. Make it tile left to right, and keep important art out of the top 35%, which the next lap covers. The template is on the TRL wiki, under How to Reskin - Texture Templates and Guides.",
+};
 
 export const RESKIN_TYPE_LABELS: Record<ReskinType, string> = {
   stick_attacker: "Stick (Attacker)",
@@ -28,10 +40,11 @@ export const RESKIN_TYPE_LABELS: Record<ReskinType, string> = {
   legpad: "Leg Pad",
   helmet: "Helmet",
   goalie_mask: "Goalie Mask",
-  tape_attacker_blade: "Tape (Attacker Blade)",
-  tape_attacker_shaft: "Tape (Attacker Shaft)",
-  tape_goalie_blade: "Tape (Goalie Blade)",
-  tape_goalie_shaft: "Tape (Goalie Shaft)",
+  tape: "Tape",
+  tape_attacker_blade: "Tape (Attacker Blade, legacy)",
+  tape_attacker_shaft: "Tape (Attacker Shaft, legacy)",
+  tape_goalie_blade: "Tape (Goalie Blade, legacy)",
+  tape_goalie_shaft: "Tape (Goalie Shaft, legacy)",
 };
 
 export const RESKIN_TYPE_FOLDERS: Record<ReskinType, string> = {
@@ -45,6 +58,7 @@ export const RESKIN_TYPE_FOLDERS: Record<ReskinType, string> = {
   legpad: "textures/legpad",
   helmet: "textures/helmet",
   goalie_mask: "textures/goalie-mask",
+  tape: "textures/tape",
   tape_attacker_blade: "textures/tape/attacker-blade",
   tape_attacker_shaft: "textures/tape/attacker-shaft",
   tape_goalie_blade: "textures/tape/goalie-blade",

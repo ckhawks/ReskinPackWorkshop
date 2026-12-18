@@ -9,6 +9,7 @@ export type ReskinType =
   | "legpad"
   | "helmet"
   | "goalie_mask"
+  | "tape"
   | "tape_attacker_blade"
   | "tape_attacker_shaft"
   | "tape_goalie_blade"

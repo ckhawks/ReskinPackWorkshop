@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Upload, X } from "lucide-react";
 import { Reskin, ReskinType } from "../../types";
-import { RESKIN_TYPES, RESKIN_TYPE_FOLDERS, getReskinTypeLabel } from "../../utils/constants";
+import { RESKIN_TYPES, RESKIN_TYPE_FOLDERS, RESKIN_TYPE_HINTS, getReskinTypeLabel } from "../../utils/constants";
 import "./ReskinForm.css";
 
 interface ReskinFormProps {
@@ -246,6 +246,9 @@ export default function ReskinForm({
               </option>
             ))}
           </select>
+          {RESKIN_TYPE_HINTS[reskinType] && (
+            <p className="form-hint">{RESKIN_TYPE_HINTS[reskinType]}</p>
+          )}
         </div>
 
         <div className="form-group">
