@@ -11,6 +11,21 @@
   use them still open, but new reskins can't pick them: TRL skips them since the game started
   winding tape in code.
 
+### Workshop publishing fixes
+
+- Empty and space-padded tags are cleaned before publishing. Before this, an item with no
+  tags could come back from "Load current details from Steam" with one empty tag, and Steam
+  then rejected the next publish.
+- A missing or rejected preview image is caught before publishing, with a clear message,
+  instead of an opaque "panic in async function" error.
+- Publish failures now say which step failed. An invalid-parameter error points to Steam's
+  `logs/workshop_log.txt`, which records the real reason.
+
+### macOS
+
+- App data is stored in `Library/Application Support` on macOS, and the game folder is
+  found in the Mac Steam library.
+
 ## 1.1.0
 
 ### Steam Workshop publishing (new)
